@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance Report for TETR.IO (Custom .ttrm Edition)</title>
+<link rel="icon" href="data:,">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+:root{
+--ink:#15161e;--muted:#565d6f;--bg:#fbfbfd;--surface:#fff;--surface-2:#f5f6fb;
+--border:#e7e9f2;--border-strong:#d6d9e6;
+--primary:#4f46e5;--primary-hover:#4338ca;--primary-tint:#e0e7ff;--accent:#6366f1;
+--win:#16a34a;--loss:#dc2626;--amber:#f59e0b;--warn:#b45309;--info:#1d4ed8;
+--space-1:8px;--space-2:16px;--space-3:32px;--gap-chap:48px;--gap-part:64px;
+--radius-s:8px;--radius-m:12px;--radius-pill:999px;
+--shadow-1:0 1px 2px rgba(21,22,30,.05);--shadow-2:0 6px 18px rgba(21,22,30,.14);
+--focus-ring:0 0 0 3px rgba(79,70,229,.22);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);margin:0;line-height:1.8;font-size:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.wrap{max-width:980px;margin:0 auto;padding:32px 22px 80px;}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:8px;}
+header.top h1{font-size:32px;margin:0 0 6px;letter-spacing:.01em;line-height:1.25;}
+header.top .sub{color:var(--muted);font-size:14px;}
+a{color:var(--primary);}
+a:hover{color:var(--primary-hover);}
+a:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:2px;}
+
+.upload-panel{background:var(--surface);border:2px dashed var(--border-strong);border-radius:var(--radius-m);padding:18px 20px;margin:18px 0;transition:border-color .15s,background .15s;}
+.upload-panel.dragover{border-color:var(--primary);background:var(--primary-tint);}
+.report-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);margin:12px 0 4px;}
+.report-actions button,.report-actions label.btn,.report-actions select{appearance:none;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);border-radius:var(--radius-s);padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;transition:background-color .15s ease,border-color .15s ease;font-family:inherit;}
+.report-actions button.primary,.report-actions label.btn.primary{border-color:var(--primary);background:var(--primary);color:#fff;}
+.report-actions button.primary:hover,.report-actions label.btn.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);}
+.report-actions button:hover,.report-actions label.btn:hover{border-color:var(--primary);}
+.report-actions button.danger:hover{border-color:var(--loss);color:var(--loss);}
+.report-actions input[type="file"]{display:none;}
+.report-actions span{font-size:12.5px;}
+
+h2.part{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--primary);margin:var(--gap-part) 0 0;display:flex;align-items:center;gap:12px;scroll-margin-top:16px;}
+h2.part .pno{background:var(--primary);color:#fff;border-radius:var(--radius-s);padding:4px 12px;font-size:13px;font-weight:800;}
+h2.part::after{content:"";flex:1;height:2px;background:var(--accent);opacity:.3;}
+h2.part + h2.chap{margin-top:var(--space-2);border-top:none;padding-top:0;}
+h2.chap{font-size:24px;margin:var(--gap-chap) 0 4px;padding-top:10px;border-top:1px solid var(--border-strong);display:flex;align-items:baseline;gap:12px;scroll-margin-top:16px;line-height:1.3;}
+h2.chap .no{color:var(--primary);font-weight:800;font-size:16px;background:var(--primary-tint);border-radius:var(--radius-s);padding:3px 11px;white-space:nowrap;}
+h2.chap .toclink{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none;white-space:nowrap;}
+h2.chap .toclink:hover{color:var(--primary);}
+h3{font-size:17px;font-weight:700;margin:var(--space-3) 0 6px;color:var(--ink);line-height:1.5;}
+.lead{color:var(--muted);font-size:15px;margin:2px 0 14px;line-height:1.7;}
+.grain{font-size:12.5px;color:var(--muted);margin:0 0 8px;}
+p{margin:10px 0;}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-2);margin:var(--space-3) 0 var(--space-1);}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:var(--space-2);box-shadow:var(--shadow-1);}
+.kpi .lab{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.02em;}
+.kpi .val{font-size:26px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;}
+.kpi .note{font-size:12px;color:var(--muted);margin-top:2px;}
+
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:var(--radius-pill);padding:1px 8px;margin-right:7px;white-space:nowrap;}
+.badge.neutral{background:#dbeafe;color:var(--info);}
+.badge.hi{background:var(--primary-tint);color:var(--primary-hover);}
+.badge.good{background:#dcfce7;color:#15803d;}
+.badge.bad{background:#fee2e2;color:#b91c1c;}
+
+.glossary{font-size:13.5px;}
+.glossary dl{display:grid;grid-template-columns:minmax(90px,145px) 1fr;gap:6px 12px;margin:8px 0 4px;}
+.glossary dt{font-weight:800;}
+.glossary dd{margin:0;color:var(--muted);}
+
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:var(--space-2) var(--space-3);margin:var(--space-3) 0;}
+.toc ol{margin:6px 0;padding-left:22px;} .toc li{margin:3px 0;}
+.toc .toc-part{font-weight:800;color:var(--primary);font-size:13px;letter-spacing:.03em;margin:12px 0 2px;}
+.toc .toc-part:first-of-type{margin-top:6px;}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;}
+.toc a:hover{border-bottom-color:var(--primary);color:var(--primary);}
+
+.fig{margin:var(--space-2) 0 var(--space-1);text-align:center;}
+.fig .chart{height:330px;border:1px solid var(--border);border-radius:var(--radius-m);background:var(--surface);padding:var(--space-2);box-shadow:var(--shadow-1);position:relative;}
+.fig .chart.tall{height:400px;}
+.fig .chart canvas{width:100%!important;height:100%!important;}
+
+.block{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:0 var(--radius-m) var(--radius-m) 0;padding:var(--space-2);margin:var(--space-2) 0 var(--space-3);}
+.block p{margin:6px 0;font-size:14px;line-height:1.7;}
+.block .caption{margin:0 0 6px;color:var(--muted);font-size:13px;}
+.block .caveat{margin:8px 0 0;font-size:12.5px;line-height:1.6;}
+.caveat-tag{display:inline-block;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-pill);padding:1px 9px;margin:2px 6px 2px 0;font-size:12px;font-weight:700;text-decoration:none;}
+.caveat-tag:hover{color:var(--primary);border-color:var(--primary);}
+
+.notes{margin:var(--gap-chap) 0 0;font-size:13.5px;}
+.notes dt{font-weight:800;margin-top:10px;scroll-margin-top:20px;}
+.notes dd{margin:2px 0 6px;color:var(--muted);}
+
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0;}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--border);}
+th{background:var(--surface-2);color:var(--ink);font-weight:700;border-bottom:2px solid var(--border-strong);}
+td{font-variant-numeric:tabular-nums;}
+td.l,th.l{text-align:left;}
+tbody tr:nth-child(even){background:var(--surface-2);}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+
+details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:6px 16px;margin:14px 0;}
+summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:15px;}
+.backtop{position:fixed;right:16px;bottom:16px;background:var(--ink);color:#fff;text-decoration:none;border-radius:var(--radius-pill);padding:7px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow-2);}
+.backtop:hover{background:#30313d;color:#fff;}
+.muted{color:var(--muted);}
+.pos{color:var(--win);font-weight:700;}
+.neg{color:var(--loss);font-weight:700;}
+footer{margin-top:var(--gap-part);border-top:1px solid var(--border);padding-top:20px;color:var(--muted);font-size:12.5px;}
+.note-box{background:#fffdf5;border:1px solid #f3e6c0;border-radius:var(--radius-m);padding:12px 18px;margin:16px 0;font-size:13.5px;}
+.empty-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);padding:48px 24px;text-align:center;margin:24px 0;}
+@media (max-width:700px){
+  .wrap{padding:24px 14px 72px;}
+  header.top h1{font-size:25px;}
+  h2.chap{font-size:20px;}
+  .glossary dl{display:block;}
+  .fig .chart{height:270px;padding:var(--space-1);}
+  .fig .chart.tall{height:330px;}
+}
+@media print{.upload-panel,.backtop{display:none!important;} .kpi,.block,.toc{break-inside:avoid;} body{font-size:12px;}}
+</style>
+</head>
+<body>
+<a id="top"></a>
+<div class="wrap">
+  <header class="top">
+    <h1>Performance Report for TETR.IO</h1>
+    <div id="headerSub" class="sub">Custom Games (.ttrm) Edition — 1:1 port of the 11-chapter + 4-appendix League Report format</div>
+  </header>
+
+  <div id="dropzone" class="upload-panel">
+    <div style="font-weight:700;font-size:14px;">Upload TETR.IO Custom Replays (<code>.ttrm</code>)</div>
+    <div class="muted" style="font-size:13px;">Drag &amp; drop one or more <code>.ttrm</code> files (or an exported JSON database). Everything is computed locally in your browser.</div>
+    <div class="report-actions">
+      <label class="btn primary" for="fileInput">Upload .ttrm Files</label>
+      <input id="fileInput" type="file" accept=".ttrm,.json" multiple>
+      <button type="button" id="demoBtn">Load Demo (60 Matches)</button>
+      <select id="playerSelect" style="display:none;"></select>
+      <button type="button" id="saveHtmlBtn">Save HTML Snapshot</button>
+      <button type="button" id="exportJsonBtn">Export JSON</button>
+      <button type="button" id="clearBtn" class="danger">Clear</button>
+      <span id="statusLine" class="muted"></span>
+    </div>
+  </div>
+
+  <div id="emptyState" class="empty-box">
+    <h2 style="margin-top:0;">No replays loaded yet</h2>
+    <p class="muted" style="max-width:520px;margin:0 auto 18px;">Drop your downloaded <code>.ttrm</code> custom-game replays above, or load the 60-match demo dataset to inspect all 6 parts, 11 chapters, and 4 appendices.</p>
+    <button type="button" class="primary" style="padding:10px 18px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;cursor:pointer;" onclick="document.getElementById('demoBtn').click()">Preview with 60 Demo Matches</button>
+  </div>
+
+  <div id="reportRoot" style="display:none;">
+    <div id="topKpis" class="kpis"></div>
+
+    <details class="glossary">
+      <summary>Glossary &amp; Metric Definitions</summary>
+      <dl>
+        <dt>Match</dt><dd>One custom 1v1 set (.ttrm). Win/loss, local rating, expected win rate, streaks, and session position are aggregated per match.</dd>
+        <dt>Round</dt><dd>One individual game inside a set. Round duration, pre-round score state, and final-round ability change are aggregated per round.</dd>
+        <dt>Session</dt><dd>Consecutive matches with &le;10 minutes between sets (matching League Report's default session gap).</dd>
+        <dt>Local Rating / Est. TR</dt><dd>Custom rooms lack official TR. Local Rating tracks a Glicko-style Elo (start 1500, K=32); Est. TR uses the exact TetraStats formula from <code>params.ts</code>.</dd>
+        <dt>APP / DS/S / DS/P</dt><dd>Attack Per Piece (APM/(PPS&times;60)), Downstack per Second (VS/100 &minus; APM/60), and Downstack per Piece (DS/S &divide; PPS).</dd>
+        <dt>GbE / Cheese / wAPP</dt><dd>Garbage Efficiency, Cheese Index, and Weighted APP (TetraStats formulas).</dd>
+        <dt>Playstyle (4 Axes)</dt><dd>Opener, Stride, Inf DS, Plonk — normalized against TetraStats <code>srArea</code> / <code>stRank</code> baselines.</dd>
+        <dt>Cohen's d</dt><dd>Standardized effect size: (Win mean &minus; Loss mean) &divide; pooled SD. Positive means higher in wins.</dd>
+      </dl>
+    </details>
+
+    <div class="note-box">
+      This report separates <b>Match</b>, <b>Round</b>, and <b>Session</b> grains. Win rates, rating, and expected excess are match-level; round duration and score-state win rates are round-level; session position groups consecutive sets within 10 minutes.
+    </div>
+
+    <div class="toc">
+      <b>Table of Contents</b>
+      <div class="toc-part">Part I — Overview</div>
+      <ol start="1"><li value="1"><a href="#c1">Overview &amp; Basic Metrics</a></li></ol>
+      <div class="toc-part">Part II — Growth &amp; Ability</div>
+      <ol start="3">
+        <li value="3"><a href="#c3">Growth Trends &amp; Stability</a></li>
+        <li value="4"><a href="#c4">Ability Balance</a></li>
+      </ol>
+      <div class="toc-part">Part III — Win/Loss Factors</div>
+      <ol start="5">
+        <li value="5"><a href="#c5">Metrics Related to Wins &amp; Losses</a></li>
+        <li value="6"><a href="#c6">Playstyle Matchup Compatibility</a></li>
+      </ol>
+      <div class="toc-part">Part IV — Opponents</div>
+      <ol start="7">
+        <li value="7"><a href="#c7">Opponent Strength &amp; Expected Value</a></li>
+        <li value="8"><a href="#c8">Rivals — Encounters &amp; Head-to-Head</a></li>
+      </ol>
+      <div class="toc-part">Part V — Situations</div>
+      <ol start="9">
+        <li value="9"><a href="#c9">Close Games &amp; Deciding Moments</a></li>
+        <li value="10"><a href="#c10">Comebacks &amp; Playing from Behind</a></li>
+      </ol>
+      <div class="toc-part">Part VI — Time &amp; Sessions</div>
+      <ol start="11">
+        <li value="11"><a href="#c11">Round Flow &amp; Match Duration</a></li>
+        <li value="12"><a href="#c12">Streaks &amp; Session Position</a></li>
+      </ol>
+      <div class="muted" style="font-size:13px;margin-top:8px;">
+        Appendices:
+        <a href="#appendix-monthly">Appendix A: Monthly Summary</a> /
+        <a href="#appendix-records">Appendix B: Personal Records</a> /
+        <a href="#appendix-excess-grid">Appendix C: Day &amp; Hour Grid</a> /
+        <a href="#appendix-replay">Appendix D: Replay Candidates</a> /
+        <a href="#note-derivedMetric">Derived Metric Notes</a>
+      </div>
+    </div>
+
+    <!-- PART I -->
+    <h2 class="part" id="part-1"><span class="pno">Part I</span>Overview</h2>
+    <h2 class="chap" id="c1"><span class="no">Ch. 1</span>Overview &amp; Basic Metrics<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Overall scale, long-term rating &amp; Est. TR trajectory, and recent actual vs. expected win rate.</p>
+    <div class="fig"><div class="chart tall"><canvas id="ch01_tr"></canvas></div></div>
+    <div id="blk_c1_tr" class="block"></div>
+    <h3>Actual vs. Expected Win Rate by Recent Window</h3>
+    <div class="scroll"><table id="tbl_c1_windows"></table></div>
+
+    <!-- PART II -->
+    <h2 class="part" id="part-2"><span class="pno">Part II</span>Growth &amp; Ability</h2>
+    <h2 class="chap" id="c3"><span class="no">Ch. 3</span>Growth Trends &amp; Stability<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Rolling metric trends indexed to 100 at start, 4-playstyle trajectory, rolling P10/P50/P90 stability band, and drawdown.</p>
+    <h3>Core &amp; Efficiency Trends (Indexed to 100)</h3>
+    <div class="fig"><div class="chart"><canvas id="ch05_norm"></canvas></div></div>
+    <h3>4-Playstyle Rolling Trend</h3>
+    <div class="fig"><div class="chart"><canvas id="ch20_style_trend"></canvas></div></div>
+    <h3>Recent Window Metric Averages</h3>
+    <div class="scroll"><table id="tbl_c3_growth"></table></div>
+    <h3>Rating Stability Band (Rolling P10 / P50 / P90)</h3>
+    <div class="fig"><div class="chart"><canvas id="ch07_band"></canvas></div></div>
+    <h3>Rating Drawdown from Peak</h3>
+    <div class="fig"><div class="chart"><canvas id="ch13_dd"></canvas></div></div>
+
+    <h2 class="chap" id="c4"><span class="no">Ch. 4</span>Ability Balance<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Ability radar and 4-playstyle radar (normalized against opponent average), plus full Self vs. Opponent metric comparison.</p>
+    <h3>Ability Radar (Self vs. Opponent Avg)</h3>
+    <div class="fig"><div class="chart tall"><canvas id="ch03_radar"></canvas></div></div>
+    <h3>4-Playstyle Radar (Opener / Stride / Inf DS / Plonk)</h3>
+    <div class="fig"><div class="chart tall"><canvas id="ch04_style_radar"></canvas></div></div>
+    <h3>Core &amp; Derived Metrics (Self vs. Opponent)</h3>
+    <div class="scroll"><table id="tbl_c4_metrics"></table></div>
+
+    <!-- PART III -->
+    <h2 class="part" id="part-3"><span class="pno">Part III</span>Win/Loss Factors</h2>
+    <h2 class="chap" id="c5"><span class="no">Ch. 5</span>Metrics Related to Wins &amp; Losses<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Cohen's d effect sizes between wins and losses, plus relative dominance scatter plots (&Delta;APM &times; &Delta;VS and &Delta;PPS &times; &Delta;VS).</p>
+    <h3>Effect Size (Cohen's d: Win &minus; Loss)</h3>
+    <div class="fig"><div class="chart"><canvas id="ch08_effect"></canvas></div></div>
+    <h3>&Delta;APM &times; &Delta;VS Dominance (Match-Level)</h3>
+    <p class="grain">X = Your APM &minus; Opp APM, Y = Your VS &minus; Opp VS. Green = Win, Red = Loss.</p>
+    <div class="fig"><div class="chart tall"><canvas id="ch10_apm_vs"></canvas></div></div>
+    <div class="scroll"><table id="tbl_c5_apm_vs"></table></div>
+    <h3>&Delta;PPS &times; &Delta;VS Dominance (Match-Level)</h3>
+    <div class="fig"><div class="chart tall"><canvas id="ch11_pps_vs"></canvas></div></div>
+    <div class="scroll"><table id="tbl_c5_pps_vs"></table></div>
+
+    <h2 class="chap" id="c6"><span class="no">Ch. 6</span>Playstyle Matchup Compatibility<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Opponent playstyle mapped onto the 2D plane: X = Stride &minus; Plonk, Y = Opener &minus; Inf DS.</p>
+    <div class="fig"><div class="chart tall"><canvas id="ch25_plane"></canvas></div></div>
+    <div class="scroll"><table id="tbl_c6_quads"></table></div>
+    <div id="blk_c6" class="block"></div>
+
+    <!-- PART IV -->
+    <h2 class="part" id="part-4"><span class="pno">Part IV</span>Opponents</h2>
+    <h2 class="chap" id="c7"><span class="no">Ch. 7</span>Opponent Strength &amp; Expected Value<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Actual vs. expected win rate broken down by pre-match rating gap (Your Rating &minus; Opponent Rating).</p>
+    <div class="fig"><div class="chart"><canvas id="ch12_gap"></canvas></div></div>
+    <div class="scroll"><table id="tbl_c7_gap"></table></div>
+
+    <h2 class="chap" id="c8"><span class="no">Ch. 8</span>Rivals — Encounters &amp; Head-to-Head<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Most frequent custom-room opponents ranked by encounter count.</p>
+    <div class="fig"><div class="chart"><canvas id="ch27_rivals"></canvas></div></div>
+    <div class="scroll"><table id="tbl_c8_rivals"></table></div>
+
+    <!-- PART V -->
+    <h2 class="part" id="part-5"><span class="pno">Part V</span>Situations</h2>
+    <h2 class="chap" id="c9"><span class="no">Ch. 9</span>Close Games &amp; Deciding Moments<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Pre-round score state win rates (round-level), match-point conversion, tiebreak sets with 95% Wilson CI, and final-round ability shift.</p>
+    <h3>Pre-Round Score State Win Rate (Round-Level)</h3>
+    <div class="fig"><div class="chart"><canvas id="ch18_score_state"></canvas></div></div>
+    <div class="scroll"><table id="tbl_c9_states"></table></div>
+    <h3>Tiebreak Sets &amp; Final-Round Ability Change</h3>
+    <div id="blk_c9_tb" class="block"></div>
+    <div class="scroll"><table id="tbl_c9_final"></table></div>
+
+    <h2 class="chap" id="c10"><span class="no">Ch. 10</span>Comebacks &amp; Playing from Behind<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Match win rate after winning vs. losing Round 1, and comeback rate by maximum round deficit faced.</p>
+    <div class="fig"><div class="chart"><canvas id="ch28_comeback"></canvas></div></div>
+    <div class="scroll"><table id="tbl_c10_deficit"></table></div>
+
+    <!-- PART VI -->
+    <h2 class="part" id="part-6"><span class="pno">Part VI</span>Time &amp; Sessions</h2>
+    <h2 class="chap" id="c11"><span class="no">Ch. 11</span>Round Flow &amp; Match Duration<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Win vs. loss round duration distribution, 30-second bucket win rates, and ability differentials (&Delta;APM, &Delta;PPS, &Delta;VS, &Delta;Area) by duration.</p>
+    <h3>Round Duration by Outcome (Round-Level)</h3>
+    <div class="scroll"><table id="tbl_c11_dur"></table></div>
+    <h3>Round Win Rate by 30s Duration Bucket</h3>
+    <div class="fig"><div class="chart"><canvas id="ch17_dur_wr"></canvas></div></div>
+    <h3>Ability Differential (You &minus; Opponent) by Duration</h3>
+    <div class="fig"><div class="chart"><canvas id="ch19_dur_delta"></canvas></div></div>
+
+    <h2 class="chap" id="c12"><span class="no">Ch. 12</span>Streaks &amp; Session Position<a class="toclink" href="#top">&uarr; TOC</a></h2>
+    <p class="lead">Win/loss streaks, next-match performance by prior streak state, and warm-up vs. fatigue curve within a session (&le;10 min gap).</p>
+    <h3>Next-Match Performance by Prior Streak State (Same Session)</h3>
+    <div class="scroll"><table id="tbl_c12_streak"></table></div>
+    <h3>Session Position &amp; Decay Curve</h3>
+    <div class="fig"><div class="chart"><canvas id="ch16_session"></canvas></div></div>
+    <div class="scroll"><table id="tbl_c12_pos"></table></div>
+
+    <!-- APPENDICES -->
+    <h2 class="part"><span class="pno">Appendices</span>Reference Tables</h2>
+    <details id="appendix-monthly"><summary>Appendix A: Monthly Summary</summary><div class="scroll"><table id="tbl_appA"></table></div></details>
+    <details id="appendix-records"><summary>Appendix B: Personal Records (All)</summary><div class="scroll"><table id="tbl_appB"></table></div></details>
+    <details id="appendix-excess-grid"><summary>Appendix C: Day-of-Week &amp; Time-of-Day Performance</summary><div class="scroll"><table id="tbl_appC"></table></div></details>
+    <details id="appendix-replay" open><summary>Appendix D: Replay Review Candidates</summary><div class="scroll"><table id="tbl_appD"></table></div></details>
+
+    <!-- NOTES -->
+    <section id="notes" class="notes">
+      <h3>Notes &amp; Caveats</h3>
+      <dl>
+        <dt id="note-derivedMetric">Derived Metrics (TetraStats)</dt>
+        <dd>APP, DS/S, DS/P, Garbage Effi., Cheese Index, Weighted APP, Area, Est. TR, and the 4 Playstyle axes (Opener, Stride, Inf DS, Plonk) are computed using the exact formulas from <code>61bi-234469/tetrio_report_app/web/src/params.ts</code> (derived from TetraStats). They are not official TETR.IO calculations.</dd>
+        <dt id="note-customRating">Custom-Room Local Rating</dt>
+        <dd>Because custom rooms have no official Tetra League TR or Glicko, Local Rating starts at 1500 (K=32) and seeds each opponent from their TetraStats Est. Glicko.</dd>
+        <dt id="note-reverseCausation">Reverse Causation &amp; Small Samples</dt>
+        <dd>Longer rounds or trailing score states may reflect tougher opponents rather than pure endurance weakness. Interpret buckets with small sample sizes (n &lt; 20) cautiously.</dd>
+      </dl>
+    </section>
+
+    <footer>
+      <b>Attribution</b>: Unofficial tool, not affiliated with TETR.IO / osk. "TETR.IO" is a trademark of its respective owner. Layout, CSS, chapter structure, and <code>params.ts</code> formulas adapted from <a href="https://github.com/61bi-234469/tetrio_report_app" target="_blank" rel="noopener">61bi-234469/tetrio_report_app</a> (MIT License) &amp; <a href="https://github.com/dan63047/TetraStats" target="_blank" rel="noopener">TetraStats</a>.
+    </footer>
+  </div>
+</div>
+<a class="backtop" href="#top">&uarr; TOC</a>
+
+<script>
+// ==================== STORAGE ====================
+const STORAGE_KEY = "tetrio_custom_1to1_v1";
+let rawMatches = [];
+let activePlayer = "";
+let charts = {};
+
+function saveStorage() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ rawMatches, activePlayer })); } catch(e) {}
+}
+function loadStorage() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (s && Array.isArray(s.rawMatches) && s.rawMatches.length) {
+      rawMatches = s.rawMatches; activePlayer = s.activePlayer || ""; return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+// ==================== EXACT params.ts FORMULAS ====================
+const DEFAULT_GLICKO_SIGMA = 60.9;
+const DEFAULT_EST_TR_GAMES_WON = 18;
+
+function estimateTrTetrastats(pps, app, dsPiece, vsApm, glickoSigma = DEFAULT_GLICKO_SIGMA, gamesWon = DEFAULT_EST_TR_GAMES_WON) {
+  const ntemp = pps * (150 + (vsApm - 1.66) * 35) + app * 290 + dsPiece * 700;
+  const estGlickoOld = 0.000013 * (ntemp ** 3) - 0.0196 * (ntemp ** 2) + 12.645 * ntemp - 1005.4;
+  const estGlickoTetrastats = estGlickoOld * 0.9211 - 49.086;
+
+  const gamesFactor = Math.min(1.0, 0.5 + 0.5 * (gamesWon / 18));
+  const deviationFactor = 1 + (60 - glickoSigma) / 1500;
+  const bq = 1.56, br = 0.86, bs = 0.87646605, bt = 0.25;
+
+  const firstDenom = 1 + Math.exp(-deviationFactor * bq * ((estGlickoTetrastats - 1500) / 500));
+  const secondDenom = 1 + Math.exp(-deviationFactor * br * ((estGlickoTetrastats - 2000) / 500));
+  const estTr = 22000 / (firstDenom ** (1 / (bs * gamesFactor))) + 3000 / (secondDenom ** (1 / (bt * (gamesFactor ** 2))));
+  return { estTr, estGlicko: estGlickoTetrastats };
+}
+
+function calculateParams(apm, pps, vs) {
+  const sApm = apm > 0.1 ? apm : 0.1;
+  const sPps = pps > 0.05 ? pps : 0.05;
+  const eff = sApm / sPps;
+  const vsApm = vs / sApm;
+  const dsSecond = vs / 100 - sApm / 60;
+  const dsPiece = dsSecond / sPps;
+  const app = eff / 60;
+  const appDsPiece = dsPiece + app;
+  const garbageEff = ((sApm / 30) * dsSecond) / (sPps ** 2);
+  const cheeseIndex = dsPiece * 150 + (vsApm - 2) * 50 + (0.6 - app) * 125;
+  const weightedApp = app - 5 * Math.tan((((cheeseIndex / -30) + 1) * Math.PI) / 180);
+  const area = sApm + sPps * 45 + vs * 0.444 + app * 185 + dsSecond * 175 + dsPiece * 450 + garbageEff * 315;
+
+  const srArea = Math.max(1, 135 * sPps + 290 * app + 700 * dsPiece);
+  let stRank = 11.2 * Math.atan((srArea - 93) / 130) + 1;
+  if (stRank <= 0) stRank = 0.001;
+
+  const nApm = (sApm / srArea) / (0.069 * (1.0017 ** ((stRank ** 5) / 4700)) + stRank / 360);
+  const nPps = (sPps / srArea) / (0.0084264 * (2.14 ** (-2 * (stRank / 2.7 + 1.03))) - stRank / 5750 + 0.0067);
+  const nApp = app / (0.1368803292 * (1.0024 ** ((stRank ** 5) / 2800)) + stRank / 54);
+  const nDsPiece = dsPiece / (0.02136327583 * (14 ** ((stRank - 14.75) / 3.9)) + stRank / 152 + 0.022);
+  const nGarbageEff = garbageEff / (stRank / 350 + 0.005948424455 * (3.8 ** ((stRank - 6.1) / 4)) + 0.006);
+  const nDs = vsApm / (-(((stRank - 16) / 36) ** 2) + 2.133);
+
+  const opener = ((nApm - 1) + (nPps - 1) * 0.75 + (nDs - 1) * -10 + (nApp - 1) * 0.75 + (nDsPiece - 1) * -0.25) / 3.5 + 0.5;
+  const stride = ((nApm - 1) * -0.25 + (nPps - 1) + (nApp - 1) * -2 + (nDsPiece - 1) * -0.5) * 0.79 + 0.5;
+  const plonk  = ((nGarbageEff - 1) + (nApp - 1) + (nDsPiece - 1) * 0.75 + (nPps - 1) * -1) / 2.73 + 0.5;
+  const infDs  = ((nDsPiece - 1) + (nApp - 1) * -0.75 + (nApm - 1) * 0.5 + (nDs - 1) * 1.5 + (nPps - 1) * 0.5) * 0.9 + 0.5;
+  const { estTr, estGlicko } = estimateTrTetrastats(sPps, app, dsPiece, vsApm);
+
+  return {
+    APM: sApm, PPS: sPps, VS: vs, APP: app, "DS/Piece": dsPiece, "APP+DS/Piece": appDsPiece,
+    "DS/Second": dsSecond, "VS/APM": vsApm, "Garbage Eff.": garbageEff, "Cheese Index": cheeseIndex,
+    "Weighted APP": weightedApp, Area: area, "Est. TR": estTr, estGlicko,
+    Opener: opener, Plonk: plonk, Stride: stride, "Inf DS": infDs,
+    "Stride - Plonk": stride - plonk, "Opener - Inf DS": opener - infDs
+  };
+}
+
+// ==================== TTRM PARSER (v1, S2 replay.*, results.*) ====================
+function parseTtrm(json, filename) {
+  const ts = json.ts ? new Date(json.ts).getTime() : Date.now();
+  const id = json._id || json.id || json.replay?.id || `${filename}_${ts}`;
+  const userMap = {};
+  (json.users || []).forEach(u => {
+    if (u && (u.id || u._id) && u.username) userMap[u.id || u._id] = u.username.toLowerCase();
+  });
+  const resolveName = (obj, fallback) => {
+    const raw = obj?.username || obj?.user?.username || userMap[obj?.id || obj?._id || obj?.user?.id || obj?.user?._id] || fallback;
+    return String(raw || "unknown").toLowerCase();
+  };
+
+  let players = [], rounds = [];
+
+  // Format 1: TETR.IO Season 2 .ttrm (json.replay.leaderboard / json.replay.rounds)
+  const rep = json.replay || (json.results && json.results.leaderboard ? json.results : null);
+  if (rep && (Array.isArray(rep.leaderboard) || Array.isArray(rep.rounds))) {
+    if (Array.isArray(rep.leaderboard) && rep.leaderboard.length >= 2) {
+      players = rep.leaderboard.slice(0, 2).map((lb, idx) => ({
+        username: resolveName(lb, `player_${idx+1}`),
+        wins: Number(lb.wins ?? lb.points?.primary ?? 0),
+        apm: Number(lb.stats?.apm ?? lb.aggregatestats?.apm ?? lb.points?.secondary ?? 0),
+        pps: Number(lb.stats?.pps ?? lb.aggregatestats?.pps ?? lb.points?.tertiary ?? 0),
+        vs: Number(lb.stats?.vsscore ?? lb.aggregatestats?.vsscore ?? lb.points?.extra?.vs ?? 0)
+      }));
+    }
+    if (Array.isArray(rep.rounds)) {
+      rep.rounds.forEach((rd, rIdx) => {
+        const arr = Array.isArray(rd) ? rd : (Array.isArray(rd?.players) ? rd.players : []);
+        if (arr.length >= 2) {
+          let dur = 0;
+          const rPlayers = arr.slice(0, 2).map((p, i) => {
+            const st = p.stats || p.results?.stats || {};
+            const agg = p.aggregatestats || p.results?.aggregatestats || st;
+            const lt = Number(p.lifetime ?? p.replay?.frames ? (p.replay.frames / 60 * 1000) : 0);
+            const sec = lt > 1000 ? lt / 1000 : (lt > 0 ? lt : 45);
+            if (sec > dur) dur = sec;
+            return {
+              username: resolveName(p, players[i]?.username || `player_${i+1}`),
+              apm: Number(agg.apm ?? st.apm ?? 0),
+              pps: Number(agg.pps ?? st.pps ?? 0),
+              vs: Number(agg.vsscore ?? st.vsscore ?? 0),
+              alive: Boolean(p.alive ?? p.active ?? p.success ?? false)
+            };
+          });
+          const winner = rPlayers[0].alive && !rPlayers[1].alive ? rPlayers[0].username
+                       : rPlayers[1].alive && !rPlayers[0].alive ? rPlayers[1].username
+                       : (rPlayers[0].vs >= rPlayers[1].vs ? rPlayers[0].username : rPlayers[1].username);
+          rounds.push({ index: rIdx, duration: dur || 45, winner, players: rPlayers });
+        }
+      });
+    }
+    if (players.length < 2 && rounds.length) {
+      const names = [...new Set(rounds.flatMap(r => r.players.map(p => p.username)))].slice(0, 2);
+      players = names.map(u => ({
+        username: u,
+        wins: rounds.filter(r => r.winner === u).length,
+        apm: 0, pps: 0, vs: 0
+      }));
+    }
+  }
+  // Format 2: Classic TETR.IO v1 .ttrm (json.endcontext / json.data[])
+  else if (Array.isArray(json.endcontext) && json.endcontext.length >= 2) {
+    players = json.endcontext.slice(0, 2).map((ec, idx) => ({
+      username: resolveName(ec, `player_${idx+1}`),
+      wins: Number(ec.wins ?? ec.points?.primary ?? 0),
+      apm: Number(ec.points?.secondary ?? ec.stats?.apm ?? 0),
+      pps: Number(ec.points?.tertiary ?? ec.stats?.pps ?? 0),
+      vs: Number(ec.points?.extra?.vs ?? ec.stats?.vsscore ?? 0)
+    }));
+    if (Array.isArray(json.data)) {
+      json.data.forEach((rd, rIdx) => {
+        const recs = rd.replays || [];
+        const ecs = rd.board || rd.endcontext || [];
+        let rPlayers = [], dur = 0;
+        if (recs.length >= 2) {
+          rPlayers = recs.slice(0, 2).map((r, i) => {
+            const st = r.results?.stats || r.stats || {};
+            const agg = r.results?.aggregatestats || r.aggregatestats || {};
+            const sec = r.frames ? r.frames / 60 : (st.finaltime ? st.finaltime / 1000 : 45);
+            if (sec > dur) dur = sec;
+            return {
+              username: resolveName(r, players[i]?.username || `p${i+1}`),
+              apm: Number(agg.apm ?? (st.garbage?.attack ? (st.garbage.attack / Math.max(1, sec)) * 60 : 0)),
+              pps: Number(agg.pps ?? (st.piecesplaced ? st.piecesplaced / Math.max(1, sec) : 0)),
+              vs: Number(agg.vsscore ?? 0),
+              alive: !r.results?.gameoverreason
+            };
+          });
+        } else if (Array.isArray(ecs) && ecs.length >= 2) {
+          rPlayers = ecs.slice(0, 2).map((e, i) => ({
+            username: resolveName(e, players[i]?.username || `p${i+1}`),
+            apm: Number(e.stats?.apm ?? e.aggregatestats?.apm ?? players[i]?.apm ?? 0),
+            pps: Number(e.stats?.pps ?? e.aggregatestats?.pps ?? players[i]?.pps ?? 0),
+            vs: Number(e.stats?.vsscore ?? e.aggregatestats?.vsscore ?? players[i]?.vs ?? 0),
+            alive: Boolean(e.active || e.success)
+          }));
+          dur = 45;
+        }
+        if (rPlayers.length === 2) {
+          const winner = rPlayers[0].alive && !rPlayers[1].alive ? rPlayers[0].username
+                       : rPlayers[1].alive && !rPlayers[0].alive ? rPlayers[1].username
+                       : (rPlayers[0].vs >= rPlayers[1].vs ? rPlayers[0].username : rPlayers[1].username);
+          rounds.push({ index: rIdx, duration: dur || 45, winner, players: rPlayers });
+        }
+      });
+    }
+  } else {
+    return { _error: `Unrecognized .ttrm structure (top-level keys: ${Object.keys(json).slice(0,8).join(", ")})` };
+  }
+
+  if (players.length < 2) {
+    return { _error: `Found fewer than 2 players in ${filename}` };
+  }
+
+  players.forEach(p => {
+    if ((!p.apm || !p.pps) && rounds.length) {
+      const rp = rounds.map(r => r.players.find(x => x.username === p.username)).filter(Boolean);
+      if (rp.length) {
+        p.apm = p.apm || rp.reduce((a, b) => a + b.apm, 0) / rp.length;
+        p.pps = p.pps || rp.reduce((a, b) => a + b.pps, 0) / rp.length;
+        p.vs  = p.vs  || rp.reduce((a, b) => a + b.vs,  0) / rp.length;
+      }
+    }
+  });
+  return { id, ts, filename, players, rounds };
+}
+
+// ==================== DEMO GENERATOR ====================
+function generateDemoData() {
+  const me = "lyhnstar";
+  const opps = [
+    { name: "kuro_tet", apm: 58, pps: 1.95, vs: 122 },
+    { name: "soren_ds", apm: 52, pps: 1.78, vs: 118 },
+    { name: "mika_spd", apm: 62, pps: 2.25, vs: 125 },
+    { name: "ren_plonk", apm: 60, pps: 1.62, vs: 128 },
+    { name: "yuki_ft7", apm: 55, pps: 1.88, vs: 115 },
+    { name: "dusk_99",  apm: 66, pps: 2.10, vs: 138 },
+    { name: "hana_tki", apm: 50, pps: 1.85, vs: 108 }
+  ];
+  const matches = [];
+  let t = Date.now() - 1000 * 60 * 60 * 24 * 75;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < 60; i++) {
+    t += (i % 5 === 0) ? rand(18, 52) * 3600 * 1000 : rand(3, 8) * 60 * 1000;
+    const opp = opps[i % opps.length];
+    const prog = i * 0.14;
+    const myApm = Math.max(35, 56 + prog + rand(-9, 10));
+    const myPps = Math.max(1.3, 1.85 + prog * 0.01 + rand(-0.18, 0.18));
+    const myVs  = Math.max(70, myApm * rand(1.92, 2.22));
+    const oppApm = Math.max(30, opp.apm + rand(-8, 8));
+    const oppPps = Math.max(1.2, opp.pps + rand(-0.15, 0.15));
+    const oppVs  = Math.max(65, opp.vs + rand(-14, 14));
+    let myW = 0, oppW = 0;
+    const rounds = [];
+    while (myW < 5 && oppW < 5) {
+      const dur = Math.round(rand(14, 105));
+      const rMyApm = Math.max(20, myApm + rand(-14, 14) + (dur < 30 ? 6 : -3));
+      const rOppApm = Math.max(20, oppApm + rand(-14, 14));
+      const win = Math.random() < (1 / (1 + Math.exp(-(rMyApm - rOppApm) / 14)));
+      if (win) myW++; else oppW++;
+      rounds.push({
+        index: rounds.length, duration: dur, winner: win ? me : opp.name,
+        players: [
+          { username: me, apm: rMyApm, pps: Math.max(1.1, myPps + rand(-0.2, 0.2)), vs: rMyApm * rand(1.9, 2.25), alive: win },
+          { username: opp.name, apm: rOppApm, pps: Math.max(1.1, oppPps + rand(-0.2, 0.2)), vs: rOppApm * rand(1.9, 2.25), alive: !win }
+        ]
+      });
+    }
+    matches.push({
+      id: `demo_${i+1}`, ts: Math.round(t), filename: `demo_match_${i+1}.ttrm`,
+      players: [{ username: me, wins: myW, apm: myApm, pps: myPps, vs: myVs }, { username: opp.name, wins: oppW, apm: oppApm, pps: oppPps, vs: oppVs }],
+      rounds
+    });
+  }
+  return { matches, player: me };
+}
+
+// ==================== STATS HELPERS ====================
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+const sd = a => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const quantile = (a, q) => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y); const pos = (s.length - 1) * q; const b = Math.floor(pos); return s[b] + (s[b + 1] !== undefined ? (pos - b) * (s[b + 1] - s[b]) : 0); };
+const rolling = (a, n = 10) => a.map((_, i) => mean(a.slice(Math.max(0, i - n + 1), i + 1)));
+const fmt = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : "—";
+const pct = (v, d = 1) => Number.isFinite(v) ? (v * 100).toFixed(d) + "%" : "—";
+const pp = (v, d = 1) => Number.isFinite(v) ? ((v >= 0 ? "+" : "") + (v * 100).toFixed(d) + "pp") : "—";
+const sgn = (v, d = 1) => Number.isFinite(v) ? ((v >= 0 ? "+" : "") + v.toFixed(d)) : "—";
+function wilsonCI(wins, n, z = 1.96) {
+  if (!n) return [NaN, NaN];
+  const p = wins / n, denom = 1 + z*z/n, center = (p + z*z/(2*n)) / denom;
+  const half = (z * Math.sqrt((p*(1-p) + z*z/(4*n)) / n)) / denom;
+  return [Math.max(0, center - half), Math.min(1, center + half)];
+}
+
+function buildPerspective(matches, me) {
+  const sorted = [...matches].sort((a, b) => a.ts - b.ts);
+  let rating = 1500, peak = 1500;
+  const oppR = {};
+  return sorted.map((m, i) => {
+    const myP = m.players.find(p => p.username === me);
+    const opP = m.players.find(p => p.username !== me);
+    if (!myP || !opP) return null;
+    const myD = calculateParams(myP.apm, myP.pps, myP.vs);
+    const opD = calculateParams(opP.apm, opP.pps, opP.vs);
+    const win = myP.wins > opP.wins;
+    if (oppR[opP.username] == null) oppR[opP.username] = Math.max(800, Math.min(2800, opD.estGlicko));
+    const oBefore = oppR[opP.username];
+    const expWin = 1 / (1 + Math.pow(10, (oBefore - rating) / 400));
+    const rBefore = rating;
+    rating = rating + 32 * ((win ? 1 : 0) - expWin);
+    oppR[opP.username] = oBefore + 16 * ((win ? 0 : 1) - (1 - expWin));
+    if (rating > peak) peak = rating;
+    return {
+      idx: i + 1, id: m.id, ts: m.ts, date: new Date(m.ts), filename: m.filename,
+      opp: opP.username, myWins: myP.wins, oppWins: opP.wins, win,
+      me: myD, op: opD, rBefore, rAfter: rating, oppRating: oBefore,
+      gap: rBefore - oBefore, expWin, excess: (win ? 1 : 0) - expWin, dd: rating - peak,
+      rounds: m.rounds || []
+    };
+  }).filter(Boolean);
+}
+
+function destroyCharts() { Object.values(charts).forEach(c => c && c.destroy()); charts = {}; }
+function makeChart(id, cfg) { const el = document.getElementById(id); if (el) charts[id] = new Chart(el, cfg); }
+Chart.defaults.color = "#374151";
+Chart.defaults.borderColor = "#e7e9f2";
+
+// ==================== RENDER REPORT ====================
+function renderReport() {
+  destroyCharts();
+  if (!rawMatches.length) {
+    document.getElementById("emptyState").style.display = "block";
+    document.getElementById("reportRoot").style.display = "none";
+    return;
+  }
+  const counts = {};
+  rawMatches.forEach(m => m.players.forEach(p => counts[p.username] = (counts[p.username] || 0) + 1));
+  const sortedP = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!activePlayer || !counts[activePlayer]) activePlayer = sortedP[0][0];
+  const sel = document.getElementById("playerSelect");
+  sel.style.display = "inline-block";
+  sel.innerHTML = sortedP.map(([u, c]) => `<option value="${u}" ${u === activePlayer ? "selected" : ""}>Player: ${u} (${c})</option>`).join("");
+
+  const data = buildPerspective(rawMatches, activePlayer);
+  if (!data.length) return;
+
+  document.getElementById("emptyState").style.display = "none";
+  document.getElementById("reportRoot").style.display = "block";
+
+  const wins = data.filter(d => d.win), losses = data.filter(d => !d.win);
+  const totalRounds = data.reduce((s, d) => s + d.myWins + d.oppWins, 0);
+  const activeDays = new Set(data.map(d => d.date.toISOString().slice(0, 10))).size;
+  const oppCount = new Set(data.map(d => d.opp)).size;
+  let sessions = 1;
+  for (let i = 1; i < data.length; i++) if (data[i].ts - data[i-1].ts > 10 * 60 * 1000) sessions++;
+
+  document.getElementById("headerSub").innerHTML =
+    `Player: <b>${activePlayer}</b> &nbsp;/&nbsp; Period: ${data[0].date.toLocaleDateString()} &ndash; ${data[data.length-1].date.toLocaleDateString()} &nbsp;/&nbsp; Generated: ${new Date().toISOString().slice(0,10)}<br>` +
+    `Matches ${data.length} &nbsp;&middot;&nbsp; Rounds ${totalRounds} &nbsp;&middot;&nbsp; Sessions ${sessions} &nbsp;&middot;&nbsp; Active Days ${activeDays} &nbsp;&middot;&nbsp; Opponents ${oppCount}`;
+
+  const curR = data[data.length - 1].rAfter;
+  const peakR = Math.max(...data.map(d => d.rAfter));
+  const maxDD = Math.min(...data.map(d => d.dd));
+  const avgEstTr = mean(data.map(d => d.me["Est. TR"]));
+  const labels = data.map(d => `#${d.idx}`);
+
+  // Top KPIs
+  document.getElementById("topKpis").innerHTML = [
+    ["Win Rate", pct(wins.length / data.length), `${wins.length}W ${losses.length}L`],
+    ["Local Rating", Math.round(curR), `Start 1500 (${sgn(curR - 1500, 0)})`],
+    ["Peak Rating", Math.round(peakR), `Max DD ${Math.round(maxDD)}`],
+    ["Avg Est. TR", Math.round(avgEstTr).toLocaleString(), "TetraStats params.ts"],
+    ["Avg APM / PPS", fmt(mean(data.map(d=>d.me.APM)),1), `${fmt(mean(data.map(d=>d.me.PPS)),2)} PPS`],
+    ["Avg VS / Area", fmt(mean(data.map(d=>d.me.VS)),1), `Area ${Math.round(mean(data.map(d=>d.me.Area)))}`]
+  ].map(([l, v, n]) => `<div class="kpi"><div class="lab">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div>`).join("");
+
+  // CH 1
+  makeChart("ch01_tr", {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Local Rating", data: data.map(d => d.rAfter), borderColor: "#4f46e5", tension: .2, pointRadius: 2, yAxisID: "y" },
+        { label: "Est. TR (10-avg)", data: rolling(data.map(d => d.me["Est. TR"]), 10), borderColor: "#f59e0b", tension: .25, pointRadius: 0, yAxisID: "y1" }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { position: "left", title: { display: true, text: "Local Rating" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Est. TR" } } } }
+  });
+  document.getElementById("blk_c1_tr").innerHTML = `<p>Local Rating moved from 1500 to <b>${Math.round(curR)}</b> (peak <b>${Math.round(peakR)}</b>, max drawdown <b>${Math.round(maxDD)}</b>). Average Est. TR is <b>${Math.round(avgEstTr).toLocaleString()}</b>.</p><div class="caveat"><a class="caveat-tag" href="#note-customRating">Custom Rating</a><a class="caveat-tag" href="#note-derivedMetric">Derived Metrics</a></div>`;
+
+  const winSizes = [20, 50, 100, data.length].filter((v, i, a) => v <= data.length && a.indexOf(v) === i);
+  document.getElementById("tbl_c1_windows").innerHTML = `<thead><tr><th class="l">Window</th><th>W/N</th><th>Actual WR</th><th>Expected WR</th><th>Excess</th><th>Excess Wins</th></tr></thead><tbody>` +
+    winSizes.map(n => {
+      const sub = data.slice(-n), w = sub.filter(d => d.win).length, aw = w / n, ew = mean(sub.map(d => d.expWin)), ex = sub.reduce((s, d) => s + d.excess, 0);
+      return `<tr><td class="l">${n === data.length ? "All Matches" : `Last ${n}`}</td><td>${w}/${n}</td><td>${pct(aw)}</td><td>${pct(ew)}</td><td class="${aw-ew>=0?'pos':'neg'}">${pp(aw-ew)}</td><td class="${ex>=0?'pos':'neg'}">${sgn(ex,1)}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  // CH 3
+  const normSeries = key => { const r = rolling(data.map(d => d.me[key]), 10); const b = r[0] || 1; return r.map(v => (v / b) * 100); };
+  makeChart("ch05_norm", {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "APM", data: normSeries("APM"), borderColor: "#4f46e5", pointRadius: 0 },
+        { label: "PPS", data: normSeries("PPS"), borderColor: "#16a34a", pointRadius: 0 },
+        { label: "VS",  data: normSeries("VS"),  borderColor: "#f59e0b", pointRadius: 0 },
+        { label: "APP", data: normSeries("APP"), borderColor: "#dc2626", pointRadius: 0 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  makeChart("ch20_style_trend", {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Opener", data: rolling(data.map(d => d.me.Opener), 10), borderColor: "#ef4444", pointRadius: 0 },
+        { label: "Stride", data: rolling(data.map(d => d.me.Stride), 10), borderColor: "#3b82f6", pointRadius: 0 },
+        { label: "Inf DS", data: rolling(data.map(d => d.me["Inf DS"]), 10), borderColor: "#10b981", pointRadius: 0 },
+        { label: "Plonk",  data: rolling(data.map(d => d.me.Plonk), 10),  borderColor: "#a855f7", pointRadius: 0 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  const gMetrics = ["APM","PPS","VS","APP","DS/Piece","Garbage Eff.","Cheese Index","Area","Est. TR"];
+  document.getElementById("tbl_c3_growth").innerHTML = `<thead><tr><th class="l">Metric</th>` + winSizes.map(n => `<th>${n===data.length?"All":`Last ${n}`}</th>`).join("") + `</tr></thead><tbody>` +
+    gMetrics.map(m => `<tr><td class="l">${m}</td>` + winSizes.map(n => `<td>${fmt(mean(data.slice(-n).map(d=>d.me[m])), m==="Est. TR"||m==="Area"?0:m==="APM"||m==="VS"||m==="Cheese Index"?1:3)}</td>`).join("") + `</tr>`).join("") + `</tbody>`;
+
+  const p10 = [], p50 = [], p90 = [];
+  data.forEach((_, i) => {
+    const sl = data.slice(Math.max(0, i - 24), i + 1).map(d => d.rAfter);
+    p10.push(quantile(sl, .1)); p50.push(quantile(sl, .5)); p90.push(quantile(sl, .9));
+  });
+  makeChart("ch07_band", {
+    type: "line",
+    data: { labels, datasets: [
+      { label: "P90", data: p90, borderColor: "#94a3b8", borderDash: [4,3], pointRadius: 0 },
+      { label: "P50 (Median)", data: p50, borderColor: "#4f46e5", pointRadius: 0 },
+      { label: "P10", data: p10, borderColor: "#94a3b8", borderDash: [4,3], pointRadius: 0 }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  makeChart("ch13_dd", {
+    type: "line",
+    data: { labels, datasets: [{ label: "Drawdown", data: data.map(d => d.dd), borderColor: "#dc2626", backgroundColor: "rgba(220,38,38,.12)", fill: true, pointRadius: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 0 } } }
+  });
+
+  // CH 4
+  const rKeys = ["APM","PPS","VS","APP","DS/Second","DS/Piece","Garbage Eff."];
+  makeChart("ch03_radar", {
+    type: "radar",
+    data: {
+      labels: rKeys,
+      datasets: [
+        { label: activePlayer, data: rKeys.map(k => { const s = mean(data.map(d=>d.me[k])), o = mean(data.map(d=>d.op[k])); return s / Math.max(0.001, Math.max(s, o)); }), borderColor: "#4f46e5", backgroundColor: "rgba(79,70,229,.18)" },
+        { label: "Opponent Avg", data: rKeys.map(k => { const s = mean(data.map(d=>d.me[k])), o = mean(data.map(d=>d.op[k])); return o / Math.max(0.001, Math.max(s, o)); }), borderColor: "#94a3b8", backgroundColor: "rgba(148,163,184,.12)" }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { r: { suggestedMin: 0, suggestedMax: 1.05 } } }
+  });
+  const sKeys = ["Opener","Stride","Inf DS","Plonk"];
+  makeChart("ch04_style_radar", {
+    type: "radar",
+    data: {
+      labels: sKeys,
+      datasets: [
+        { label: activePlayer, data: sKeys.map(k => mean(data.map(d => d.me[k]))), borderColor: "#6366f1", backgroundColor: "rgba(99,102,241,.2)" },
+        { label: "Opponent Avg", data: sKeys.map(k => mean(data.map(d => d.op[k]))), borderColor: "#94a3b8", backgroundColor: "rgba(148,163,184,.12)" }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+  const allM = ["APM","PPS","VS","APP","DS/Second","DS/Piece","APP+DS/Piece","VS/APM","Garbage Eff.","Cheese Index","Weighted APP","Area","Est. TR","Opener","Stride","Inf DS","Plonk"];
+  document.getElementById("tbl_c4_metrics").innerHTML = `<thead><tr><th class="l">Metric</th><th>Self</th><th>Opponent Avg</th><th>Diff</th></tr></thead><tbody>` +
+    allM.map(m => {
+      const s = mean(data.map(d=>d.me[m])), o = mean(data.map(d=>d.op[m])), dec = m==="Est. TR"||m==="Area"?1:m==="APM"||m==="VS"||m==="Cheese Index"?2:3;
+      return `<tr><td class="l">${m}</td><td>${fmt(s,dec)}</td><td>${fmt(o,dec)}</td><td class="${s-o>=0?'pos':'neg'}">${sgn(s-o,dec)}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  // CH 5
+  const effMetrics = ["APM","PPS","VS","APP","DS/Piece","Garbage Eff.","Cheese Index","Area"];
+  const effData = effMetrics.map(m => {
+    const wv = wins.map(d=>d.me[m]), lv = losses.map(d=>d.me[m]);
+    const pooled = Math.sqrt(((sd(wv)**2) + (sd(lv)**2)) / 2) || 1;
+    return { m, d: (mean(wv) - mean(lv)) / pooled };
+  }).sort((a, b) => b.d - a.d);
+  makeChart("ch08_effect", {
+    type: "bar",
+    data: { labels: effData.map(x=>x.m), datasets: [{ label: "Cohen's d", data: effData.map(x=>x.d), backgroundColor: effData.map(x=>x.d>=0?"#16a34a":"#dc2626") }] },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: "y" }
+  });
+
+  function renderDomScatter(chartId, tblId, xKey, yKey) {
+    makeChart(chartId, {
+      type: "scatter",
+      data: {
+        datasets: [
+          { label: "Win", data: wins.map(d => ({ x: d.me[xKey] - d.op[xKey], y: d.me[yKey] - d.op[yKey] })), backgroundColor: "rgba(22,163,74,.7)" },
+          { label: "Loss", data: losses.map(d => ({ x: d.me[xKey] - d.op[xKey], y: d.me[yKey] - d.op[yKey] })), backgroundColor: "rgba(220,38,38,.7)" }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: `Δ${xKey}` } }, y: { title: { display: true, text: `Δ${yKey}` } } } }
+    });
+    const qs = [
+      [`${xKey}+ & ${yKey}+`, d => d.me[xKey]>=d.op[xKey] && d.me[yKey]>=d.op[yKey]],
+      [`${xKey}+ & ${yKey}-`, d => d.me[xKey]>=d.op[xKey] && d.me[yKey]<d.op[yKey]],
+      [`${xKey}- & ${yKey}+`, d => d.me[xKey]<d.op[xKey]  && d.me[yKey]>=d.op[yKey]],
+      [`${xKey}- & ${yKey}-`, d => d.me[xKey]<d.op[xKey]  && d.me[yKey]<d.op[yKey]]
+    ];
+    document.getElementById(tblId).innerHTML = `<thead><tr><th class="l">Quadrant</th><th>N</th><th>Actual WR</th><th>Expected WR</th><th>Excess</th></tr></thead><tbody>` +
+      qs.map(([lbl, fn]) => {
+        const sub = data.filter(fn), aw = sub.length ? sub.filter(d=>d.win).length/sub.length : NaN, ew = mean(sub.map(d=>d.expWin));
+        return `<tr><td class="l">${lbl}</td><td>${sub.length}</td><td>${pct(aw)}</td><td>${pct(ew)}</td><td class="${aw-ew>=0?'pos':'neg'}">${pp(aw-ew)}</td></tr>`;
+      }).join("") + `</tbody>`;
+  }
+  renderDomScatter("ch10_apm_vs", "tbl_c5_apm_vs", "APM", "VS");
+  renderDomScatter("ch11_pps_vs", "tbl_c5_pps_vs", "PPS", "VS");
+
+  // CH 6
+  makeChart("ch25_plane", {
+    type: "scatter",
+    data: {
+      datasets: [
+        { label: "Win vs Opp", data: wins.map(d => ({ x: d.op["Stride - Plonk"], y: d.op["Opener - Inf DS"] })), backgroundColor: "rgba(22,163,74,.7)" },
+        { label: "Loss vs Opp", data: losses.map(d => ({ x: d.op["Stride - Plonk"], y: d.op["Opener - Inf DS"] })), backgroundColor: "rgba(220,38,38,.7)" }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: "Plonk ← Stride - Plonk → Stride" } }, y: { title: { display: true, text: "Inf DS ← Opener - Inf DS → Opener" } } } }
+  });
+  const sq = [
+    ["Opener + Stride", d => d.op["Opener - Inf DS"]>=0 && d.op["Stride - Plonk"]>=0],
+    ["Opener + Plonk",  d => d.op["Opener - Inf DS"]>=0 && d.op["Stride - Plonk"]<0],
+    ["Inf DS + Stride", d => d.op["Opener - Inf DS"]<0  && d.op["Stride - Plonk"]>=0],
+    ["Inf DS + Plonk",  d => d.op["Opener - Inf DS"]<0  && d.op["Stride - Plonk"]<0]
+  ];
+  document.getElementById("tbl_c6_quads").innerHTML = `<thead><tr><th class="l">Opponent Archetype</th><th>N</th><th>Actual WR</th><th>Expected WR</th><th>Excess</th></tr></thead><tbody>` +
+    sq.map(([lbl, fn]) => {
+      const sub = data.filter(fn), aw = sub.length ? sub.filter(d=>d.win).length/sub.length : NaN, ew = mean(sub.map(d=>d.expWin));
+      return `<tr><td class="l">${lbl}</td><td>${sub.length}</td><td>${pct(aw)}</td><td>${pct(ew)}</td><td class="${aw-ew>=0?'pos':'neg'}">${pp(aw-ew)}</td></tr>`;
+    }).join("") + `</tbody>`;
+  document.getElementById("blk_c6").innerHTML = `<p>Your average style position: <b>Stride &minus; Plonk = ${sgn(mean(data.map(d=>d.me["Stride - Plonk"])),2)}</b>, <b>Opener &minus; Inf DS = ${sgn(mean(data.map(d=>d.me["Opener - Inf DS"])),2)}</b>.</p>`;
+
+  // CH 7
+  const gB = [
+    ["< -100", g => g < -100], ["-100 to -25", g => g >= -100 && g < -25],
+    ["-25 to +25", g => g >= -25 && g <= 25], ["+25 to +100", g => g > 25 && g <= 100], ["> +100", g => g > 100]
+  ].map(([lbl, fn]) => {
+    const sub = data.filter(d => fn(d.gap));
+    return { lbl, n: sub.length, aw: sub.length ? sub.filter(d=>d.win).length/sub.length : NaN, ew: mean(sub.map(d=>d.expWin)) };
+  }).filter(x => x.n > 0);
+  makeChart("ch12_gap", {
+    type: "line",
+    data: { labels: gB.map(x=>`${x.lbl} (n=${x.n})`), datasets: [
+      { label: "Actual WR (%)", data: gB.map(x=>x.aw*100), borderColor: "#4f46e5" },
+      { label: "Expected WR (%)", data: gB.map(x=>x.ew*100), borderColor: "#94a3b8", borderDash: [5,4] }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+  });
+  document.getElementById("tbl_c7_gap").innerHTML = `<thead><tr><th class="l">Rating Gap</th><th>N</th><th>Actual WR</th><th>Expected WR</th><th>Excess</th></tr></thead><tbody>` +
+    gB.map(x => `<tr><td class="l">${x.lbl}</td><td>${x.n}</td><td>${pct(x.aw)}</td><td>${pct(x.ew)}</td><td class="${x.aw-x.ew>=0?'pos':'neg'}">${pp(x.aw-x.ew)}</td></tr>`).join("") + `</tbody>`;
+
+  // CH 8
+  const rMap = {};
+  data.forEach(d => {
+    if (!rMap[d.opp]) rMap[d.opp] = { n: 0, w: 0, last: d.date };
+    rMap[d.opp].n++; if (d.win) rMap[d.opp].w++; if (d.date > rMap[d.opp].last) rMap[d.opp].last = d.date;
+  });
+  const rivals = Object.entries(rMap).sort((a, b) => b[1].n - a[1].n);
+  makeChart("ch27_rivals", {
+    type: "bar",
+    data: {
+      labels: rivals.slice(0, 10).map(([u]) => u),
+      datasets: [
+        { label: "Wins", data: rivals.slice(0, 10).map(([, s]) => s.w), backgroundColor: "#16a34a" },
+        { label: "Losses", data: rivals.slice(0, 10).map(([, s]) => s.n - s.w), backgroundColor: "#dc2626" }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+  });
+  document.getElementById("tbl_c8_rivals").innerHTML = `<thead><tr><th class="l">Opponent</th><th>Sets</th><th>W</th><th>L</th><th>WR</th><th>Last Played</th></tr></thead><tbody>` +
+    rivals.slice(0, 15).map(([u, s]) => `<tr><td class="l">${u}</td><td>${s.n}</td><td>${s.w}</td><td>${s.n-s.w}</td><td>${pct(s.w/s.n)}</td><td>${s.last.toLocaleDateString()}</td></tr>`).join("") + `</tbody>`;
+
+  // CH 9
+  const st = { Tied: { w:0, n:0 }, Leading: { w:0, n:0 }, Trailing: { w:0, n:0 } };
+  const finalDelta = { APM:[], PPS:[], VS:[] };
+  data.forEach(d => {
+    let mw = 0, ow = 0;
+    const myRds = [];
+    d.rounds.forEach(r => {
+      const k = mw === ow ? "Tied" : (mw > ow ? "Leading" : "Trailing");
+      st[k].n++;
+      const rw = r.winner === activePlayer;
+      if (rw) { st[k].w++; mw++; } else ow++;
+      const mp = r.players.find(p => p.username === activePlayer);
+      if (mp) myRds.push(mp);
+    });
+    if (myRds.length >= 2) {
+      const last = myRds[myRds.length - 1], prev = myRds.slice(0, -1);
+      finalDelta.APM.push(last.apm - mean(prev.map(x=>x.apm)));
+      finalDelta.PPS.push(last.pps - mean(prev.map(x=>x.pps)));
+      finalDelta.VS.push(last.vs - mean(prev.map(x=>x.vs)));
+    }
+  });
+  makeChart("ch18_score_state", {
+    type: "bar",
+    data: { labels: Object.keys(st), datasets: [{ label: "Round WR (%)", data: Object.values(st).map(x => x.n ? (x.w/x.n)*100 : 0), backgroundColor: "#4f46e5" }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100 } } }
+  });
+  document.getElementById("tbl_c9_states").innerHTML = `<thead><tr><th class="l">Pre-Round State</th><th>Rounds</th><th>Round WR</th></tr></thead><tbody>` +
+    Object.entries(st).map(([k, v]) => `<tr><td class="l">${k}</td><td>${v.n}</td><td>${v.n ? pct(v.w/v.n) : "—"}</td></tr>`).join("") + `</tbody>`;
+
+  const tbs = data.filter(d => Math.abs(d.myWins - d.oppWins) === 1);
+  const tbW = tbs.filter(d => d.win).length, [wl, wh] = wilsonCI(tbW, tbs.length);
+  document.getElementById("blk_c9_tb").innerHTML = tbs.length
+    ? `<p>Tiebreak / 1-round deciders: <b>${tbs.length}</b> matches, Actual WR <b>${pct(tbW/tbs.length)}</b>, Expected <b>${pct(mean(tbs.map(d=>d.expWin)))}</b> (95% Wilson CI: ${pct(wl)} &ndash; ${pct(wh)}).</p>`
+    : `<p>No 1-round decider sets found.</p>`;
+  document.getElementById("tbl_c9_final").innerHTML = `<thead><tr><th class="l">Metric</th><th>Final Round &minus; Earlier Rounds Avg</th></tr></thead><tbody>` +
+    ["APM","PPS","VS"].map(k => `<tr><td class="l">${k}</td><td class="${mean(finalDelta[k])>=0?'pos':'neg'}">${sgn(mean(finalDelta[k]), k==="PPS"?3:1)}</td></tr>`).join("") + `</tbody>`;
+
+  // CH 10
+  const frM = data.filter(d => d.rounds.length > 0);
+  const w1 = frM.filter(d => d.rounds[0].winner === activePlayer);
+  const l1 = frM.filter(d => d.rounds[0].winner !== activePlayer);
+  const defMap = {};
+  frM.forEach(d => {
+    let mw = 0, ow = 0, maxDef = 0;
+    d.rounds.forEach(r => { if (r.winner === activePlayer) mw++; else ow++; if (ow - mw > maxDef) maxDef = ow - mw; });
+    const k = maxDef >= 3 ? "3+" : String(maxDef);
+    if (!defMap[k]) defMap[k] = { n: 0, w: 0 };
+    defMap[k].n++; if (d.win) defMap[k].w++;
+  });
+  makeChart("ch28_comeback", {
+    type: "bar",
+    data: {
+      labels: ["Won Rd 1", "Lost Rd 1"],
+      datasets: [{ label: "Match WR (%)", data: [w1.length ? (w1.filter(d=>d.win).length/w1.length)*100 : 0, l1.length ? (l1.filter(d=>d.win).length/l1.length)*100 : 0], backgroundColor: ["#16a34a","#f59e0b"] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100 } } }
+  });
+  document.getElementById("tbl_c10_deficit").innerHTML = `<thead><tr><th class="l">Max Round Deficit</th><th>Matches</th><th>Match WR</th></tr></thead><tbody>` +
+    ["0","1","2","3+"].filter(k => defMap[k]).map(k => `<tr><td class="l">${k} down</td><td>${defMap[k].n}</td><td>${pct(defMap[k].w/defMap[k].n)}</td></tr>`).join("") + `</tbody>`;
+
+  // CH 11
+  const allRds = data.flatMap(d => d.rounds);
+  const wRds = allRds.filter(r => r.winner === activePlayer).map(r => r.duration);
+  const lRds = allRds.filter(r => r.winner !== activePlayer).map(r => r.duration);
+  document.getElementById("tbl_c11_dur").innerHTML = `<thead><tr><th class="l">Outcome</th><th>Rounds</th><th>Mean (s)</th><th>Median (s)</th><th>P75 (s)</th></tr></thead><tbody>` +
+    [["Won Rounds", wRds], ["Lost Rounds", lRds]].map(([lbl, a]) => `<tr><td class="l">${lbl}</td><td>${a.length}</td><td>${fmt(mean(a),1)}</td><td>${fmt(quantile(a,.5),1)}</td><td>${fmt(quantile(a,.75),1)}</td></tr>`).join("") + `</tbody>`;
+
+  const dB = [["0–30s",0,30],["30–60s",30,60],["60–90s",60,90],["90s+",90,9999]].map(([lbl, lo, hi]) => {
+    const rds = allRds.filter(r => r.duration >= lo && r.duration < hi);
+    const wr = rds.length ? (rds.filter(r => r.winner === activePlayer).length / rds.length) * 100 : 0;
+    const dApm = mean(rds.map(r => { const m = r.players.find(p=>p.username===activePlayer), o = r.players.find(p=>p.username!==activePlayer); return m && o ? m.apm - o.apm : 0; }));
+    const dVs  = mean(rds.map(r => { const m = r.players.find(p=>p.username===activePlayer), o = r.players.find(p=>p.username!==activePlayer); return m && o ? m.vs - o.vs : 0; }));
+    return { lbl, n: rds.length, wr, dApm, dVs };
+  });
+  makeChart("ch17_dur_wr", {
+    type: "bar",
+    data: { labels: dB.map(x=>`${x.lbl} (n=${x.n})`), datasets: [{ label: "Round WR (%)", data: dB.map(x=>x.wr), backgroundColor: "#4f46e5" }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100 } } }
+  });
+  makeChart("ch19_dur_delta", {
+    type: "bar",
+    data: { labels: dB.map(x=>x.lbl), datasets: [
+      { label: "ΔAPM", data: dB.map(x=>x.dApm), backgroundColor: "#4f46e5" },
+      { label: "ΔVS",  data: dB.map(x=>x.dVs),  backgroundColor: "#f59e0b" }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  // CH 12
+  const posMap = {}, strMap = { "2+ Win Streak": [], "After 1 Win": [], "After 1 Loss": [], "2+ Loss Streak": [] };
+  let sPos = 1, curStr = 0;
+  data.forEach((d, i) => {
+    const newSess = i === 0 || (d.ts - data[i-1].ts) > 10 * 60 * 1000;
+    if (newSess) { sPos = 1; curStr = 0; }
+    else {
+      sPos++;
+      if (curStr >= 2) strMap["2+ Win Streak"].push(d);
+      else if (curStr === 1) strMap["After 1 Win"].push(d);
+      else if (curStr === -1) strMap["After 1 Loss"].push(d);
+      else if (curStr <= -2) strMap["2+ Loss Streak"].push(d);
+    }
+    const pk = sPos >= 6 ? "6+" : String(sPos);
+    if (!posMap[pk]) posMap[pk] = [];
+    posMap[pk].push(d);
+    curStr = d.win ? (curStr > 0 ? curStr + 1 : 1) : (curStr < 0 ? curStr - 1 : -1);
+  });
+  document.getElementById("tbl_c12_streak").innerHTML = `<thead><tr><th class="l">Prior State (Same Session)</th><th>N</th><th>Next WR</th><th>Excess</th><th>Avg APM</th></tr></thead><tbody>` +
+    Object.entries(strMap).map(([k, arr]) => {
+      const aw = arr.length ? arr.filter(d=>d.win).length/arr.length : NaN, ew = mean(arr.map(d=>d.expWin));
+      return `<tr><td class="l">${k}</td><td>${arr.length}</td><td>${pct(aw)}</td><td class="${aw-ew>=0?'pos':'neg'}">${pp(aw-ew)}</td><td>${fmt(mean(arr.map(d=>d.me.APM)),1)}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  const pKeys = ["1","2","3","4","5","6+"].filter(k => posMap[k]);
+  makeChart("ch16_session", {
+    type: "bar",
+    data: {
+      labels: pKeys.map(k => `Game #${k}`),
+      datasets: [
+        { label: "Actual WR (%)", data: pKeys.map(k => (posMap[k].filter(d=>d.win).length/posMap[k].length)*100), backgroundColor: "#4f46e5", yAxisID: "y" },
+        { label: "Avg APM", data: pKeys.map(k => mean(posMap[k].map(d=>d.me.APM))), type: "line", borderColor: "#f59e0b", yAxisID: "y1" }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100, position: "left" }, y1: { position: "right", grid: { drawOnChartArea: false } } } }
+  });
+  document.getElementById("tbl_c12_pos").innerHTML = `<thead><tr><th class="l">Session Game #</th><th>N</th><th>Actual WR</th><th>Expected WR</th><th>Excess</th><th>Avg APM</th></tr></thead><tbody>` +
+    pKeys.map(k => {
+      const arr = posMap[k], aw = arr.filter(d=>d.win).length/arr.length, ew = mean(arr.map(d=>d.expWin));
+      return `<tr><td class="l">Game #${k}</td><td>${arr.length}</td><td>${pct(aw)}</td><td>${pct(ew)}</td><td class="${aw-ew>=0?'pos':'neg'}">${pp(aw-ew)}</td><td>${fmt(mean(arr.map(d=>d.me.APM)),1)}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  // APPENDICES
+  const byM = {};
+  data.forEach(d => { const k = `${d.date.getFullYear()}-${String(d.date.getMonth()+1).padStart(2,"0")}`; (byM[k] = byM[k] || []).push(d); });
+  document.getElementById("tbl_appA").innerHTML = `<thead><tr><th class="l">Month</th><th>N</th><th>WR</th><th>Est. TR</th><th>APM</th><th>PPS</th><th>VS</th><th>APP</th></tr></thead><tbody>` +
+    Object.entries(byM).map(([m, a]) => `<tr><td class="l">${m}</td><td>${a.length}</td><td>${pct(a.filter(x=>x.win).length/a.length)}</td><td>${Math.round(mean(a.map(x=>x.me["Est. TR"])))}</td><td>${fmt(mean(a.map(x=>x.me.APM)),1)}</td><td>${fmt(mean(a.map(x=>x.me.PPS)),2)}</td><td>${fmt(mean(a.map(x=>x.me.VS)),1)}</td><td>${fmt(mean(a.map(x=>x.me.APP)),3)}</td></tr>`).join("") + `</tbody>`;
+
+  let cW = 0, mW = 0, cL = 0, mL = 0;
+  data.forEach(d => { if (d.win) { cW++; cL = 0; mW = Math.max(mW, cW); } else { cL++; cW = 0; mL = Math.max(mL, cL); } });
+  document.getElementById("tbl_appB").innerHTML = `<thead><tr><th class="l">Record</th><th>Value</th></tr></thead><tbody>` +
+    [["Peak Match APM", fmt(Math.max(...data.map(d=>d.me.APM)),2)], ["Peak Match PPS", fmt(Math.max(...data.map(d=>d.me.PPS)),2)],
+     ["Peak Match VS", fmt(Math.max(...data.map(d=>d.me.VS)),2)], ["Peak Match APP", fmt(Math.max(...data.map(d=>d.me.APP)),3)],
+     ["Peak Area", Math.round(Math.max(...data.map(d=>d.me.Area)))], ["Peak Local Rating", Math.round(peakR)],
+     ["Longest Win Streak", `${mW} matches`], ["Longest Loss Streak", `${mL} matches`]]
+    .map(([k, v]) => `<tr><td class="l">${k}</td><td><b>${v}</b></td></tr>`).join("") + `</tbody>`;
+
+  const dows = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  document.getElementById("tbl_appC").innerHTML = `<thead><tr><th class="l">Day</th><th>N</th><th>Actual WR</th><th>Expected WR</th><th>Excess</th><th>APM</th></tr></thead><tbody>` +
+    dows.map((nm, i) => {
+      const a = data.filter(d => d.date.getDay() === i), aw = a.length ? a.filter(x=>x.win).length/a.length : NaN, ew = mean(a.map(x=>x.expWin));
+      return `<tr><td class="l">${nm}</td><td>${a.length}</td><td>${pct(aw)}</td><td>${pct(ew)}</td><td class="${aw-ew>=0?'pos':'neg'}">${pp(aw-ew)}</td><td>${fmt(mean(a.map(x=>x.me.APM)),1)}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  const cands = [
+    ["Biggest Upset", [...wins].sort((a,b)=>a.expWin-b.expWin)[0]],
+    ["Toughest Loss", [...losses].sort((a,b)=>b.expWin-a.expWin)[0]],
+    ["Peak APM", [...data].sort((a,b)=>b.me.APM-a.me.APM)[0]],
+    ["Peak PPS", [...data].sort((a,b)=>b.me.PPS-a.me.PPS)[0]],
+    ["Peak VS", [...data].sort((a,b)=>b.me.VS-a.me.VS)[0]]
+  ].filter(([, m]) => m);
+  document.getElementById("tbl_appD").innerHTML = `<thead><tr><th class="l">Tag</th><th>Date</th><th class="l">Opponent</th><th>Score</th><th>APM</th><th>PPS</th><th>VS</th><th class="l">File</th></tr></thead><tbody>` +
+    cands.map(([t, m]) => `<tr><td class="l"><span class="badge hi">${t}</span></td><td>${m.date.toLocaleDateString()}</td><td class="l">${m.opp}</td><td><span class="badge ${m.win?'good':'bad'}">${m.myWins}&ndash;${m.oppWins}</span></td><td>${fmt(m.me.APM,1)}</td><td>${fmt(m.me.PPS,2)}</td><td>${fmt(m.me.VS,1)}</td><td class="l muted">${m.filename}</td></tr>`).join("") + `</tbody>`;
+}
+
+// ==================== EVENTS ====================
+async function handleFiles(files) {
+  let added = 0, skipped = 0, reasons = [];
+  const ids = new Set(rawMatches.map(m => m.id));
+  for (const f of files) {
+    try {
+      const json = JSON.parse(await f.text());
+      if (Array.isArray(json.rawMatches)) {
+        json.rawMatches.forEach(m => { if (!ids.has(m.id)) { rawMatches.push(m); ids.add(m.id); added++; } });
+        continue;
+      }
+      const p = parseTtrm(json, f.name);
+      if (p && p._error) { skipped++; reasons.push(`${f.name}: ${p._error}`); }
+      else if (p && ids.has(p.id)) { skipped++; reasons.push(`${f.name}: duplicate`); }
+      else if (p) { rawMatches.push(p); ids.add(p.id); added++; }
+      else { skipped++; reasons.push(`${f.name}: empty`); }
+    } catch (err) {
+      skipped++; reasons.push(`${f.name}: ${err.message}`);
+    }
+  }
+  saveStorage(); renderReport();
+  document.getElementById("statusLine").textContent =
+    `Imported ${added} match(es)${skipped ? ` (${skipped} skipped — ${reasons.slice(0,2).join("; ")})` : ""}.`;
+}
+
+document.getElementById("fileInput").addEventListener("change", e => handleFiles(e.target.files));
+const dz = document.getElementById("dropzone");
+dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dragover"); handleFiles(e.dataTransfer.files); });
+document.getElementById("playerSelect").addEventListener("change", e => { activePlayer = e.target.value; saveStorage(); renderReport(); });
+document.getElementById("demoBtn").addEventListener("click", () => { const d = generateDemoData(); rawMatches = d.matches; activePlayer = d.player; saveStorage(); renderReport(); });
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  if (!rawMatches.length) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ rawMatches, activePlayer }, null, 2)], { type: "application/json" }));
+  a.download = `tetrio_custom_${activePlayer || "data"}.json`; a.click();
+});
+document.getElementById("saveHtmlBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["<!doctype html>\n" + document.documentElement.outerHTML], { type: "text/html;charset=utf-8" }));
+  a.download = `${activePlayer || "tetrio"}_custom_report_${new Date().toISOString().slice(0,10).replaceAll("-","")}.html`; a.click();
+});
+document.getElementById("clearBtn").addEventListener("click", () => {
+  rawMatches = []; activePlayer = ""; localStorage.removeItem(STORAGE_KEY);
+  document.getElementById("playerSelect").style.display = "none";
+  document.getElementById("statusLine").textContent = "Cleared."; renderReport();
+});
+if (loadStorage()) renderReport();
+</script>
+</body>
+</html>
